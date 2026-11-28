@@ -30,6 +30,7 @@ where the language allows it:
 | C# | a full .NET type name | every loaded assembly (`Acme.Errors.ParseError`, a nested type as `Acme.Parser+ParseException`) | `InvalidOperationException` |
 | PHP | a class name with `\` separators | `class_exists`, and it must be a `Throwable` | `RuntimeException` |
 | PowerShell | a .NET type name | `-as [type]`, and it must be an `Exception` | `RuntimeException` |
+| Swift | the type name carried by the port error | the generated Swift wrapper | `<Crate>Error` |
 
 The names matter beyond the message: several drivers compare the error type as well as the text,
 so `Err("ParseError: bad")` against an original that raises `Acme.Errors.ParseError` fails those
@@ -94,10 +95,10 @@ it is. Moving the UI to Tauri (the same web UI on a Rust backend) is a separate 
 is Rust.
 
 **What about C#, Kotlin or Swift?** C# is supported for units of `public static` methods through
-P/Invoke and for whole apps, and Kotlin for Gradle modules of
-top-level functions and `@JvmStatic` methods (see [Languages](languages.md#languages)); Swift is not
-supported yet. Each language needs a parser, a recorder, a bridge and a replay
-driver, all tested end to end. Open an issue (or upvote one) for the language you need.
+P/Invoke and for whole apps, Kotlin for Gradle modules of top-level functions and `@JvmStatic`
+methods, and Swift for top-level functions in SwiftPM targets or folders (see
+[Languages](languages.md#languages)). Each language has a parser, recorder, bridge and replay
+driver tested end to end; Swift currently supports the documented subset of types and features.
 
 **Won't the Rust be much bigger than the original?** It shouldn't be. `gate` compares the port's
 lines with the original's and fails above 3x (plus 50 lines for imports and signatures): that usually means hand-writing what a crate already
@@ -129,6 +130,7 @@ installs each one:
 | PHP 8+ with the FFI extension (`ext-ffi`) | PHP units (record, diff and the generated `php/` wrapper), and the PHP whole-app path |
 | The .NET SDK (`dotnet`) | C# units (record, diff and the generated `cs/` wrapper), and the C# whole-app path |
 | PowerShell 7.4+ (`pwsh`) | PowerShell units (record, diff and the generated `pwsh` driver) |
+| Swift 5.9+ (`swiftc`) | Swift units (record, diff and the generated `main.swift` driver) |
 
 A missing optional runtime skips its tests instead of failing them; `RUST_ANYTHING_REQUIRE` makes
 them fail. See [Install](install.md#install).
